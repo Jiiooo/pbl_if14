@@ -1,94 +1,56 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
-class AboutUs extends StatefulWidget {
+import '../theme.dart';
+
+const _team = [
+  (name: 'Januar Rio Grace Sitorus', instagram: '@jiiooo_reef', photo: 'rio2'),
+  (name: 'Mohd. Azriqin', instagram: '@qinshibe._', photo: 'azriqin'),
+  (
+    name: 'Raja Muhammad Farhan Zahputra',
+    instagram: '@raja.farhan',
+    photo: 'raja1',
+  ),
+  (name: 'Febriadi Lesmana', instagram: '@w.p3bz_', photo: 'febri'),
+];
+
+class AboutUs extends StatelessWidget {
   const AboutUs({super.key});
 
   @override
-  State<AboutUs> createState() => _AboutUsState();
-}
-
-class _AboutUsState extends State<AboutUs> {
-  @override
   Widget build(BuildContext context) {
-    SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
+    final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          "About Us",
-          style: TextStyle(
-              fontSize: 22,
-              color: Color.fromARGB(255, 255, 255, 255),
-              fontWeight: FontWeight.w700),
-        ),
-        backgroundColor: const Color.fromARGB(255, 100, 171, 69),
-      ),
-      body: const SafeArea(
-        child: SingleChildScrollView(
-          child: Card(
-            child: Column(
-              children: [
-                ListTile(
-                  leading: Image(
-                      image: AssetImage("assets/images/rio2.jpg"),
-                      height: 150,
-                      width: 50,
-                      fit: BoxFit.fill),
-                  title: Text(
-                      style: TextStyle(fontSize: 18),
-                      'Januar Rio Grace Sitorus'),
-                  subtitle: Text(
-                      'Instagram : @jiiooo_reef\nWhatsapp : +6282286844622'),
-                ),
-                SizedBox(
-                  height: 10,
-                ),
-                ListTile(
-                  leading: Image(
-                      image: AssetImage("assets/images/azriqin.jpg"),
-                      height: 150,
-                      width: 50,
-                      fit: BoxFit.fill),
-                  title: Text(style: TextStyle(fontSize: 18), 'Mohd.Azriqin'),
-                  subtitle: Text(
-                      'Instagram : @qinshibe._\nWhatsapp : +6281371962017'),
-                ),
-                SizedBox(
-                  height: 10,
-                ),
-                ListTile(
-                  leading: Image(
-                      image: AssetImage("assets/images/raja1.jpg"),
-                      height: 150,
-                      width: 50,
-                      fit: BoxFit.fill),
-                  title: Text(
-                      style: TextStyle(fontSize: 18),
-                      'Raja Muhammad Farhan Zahputra'),
-                  subtitle: Text(
-                      'Instagram : @raja.farhan\nWhatsapp : +6281371944544'),
-                ),
-                SizedBox(
-                  height: 10,
-                ),
-                ListTile(
-                  leading: Image(
-                      image: AssetImage("assets/images/febri.jpg"),
-                      height: 150,
-                      width: 50,
-                      fit: BoxFit.fill),
-                  title:
-                      Text(style: TextStyle(fontSize: 18), 'Febriadi Lesmana'),
-                  subtitle:
-                      Text('Instagram : @w.p3bz_\nWhatsapp : +6285375793833'),
-                ),
-                SizedBox(
-                  height: 10,
-                ),
-              ],
-            ),
+      appBar: AppBar(title: const Text('About us')),
+      body: ListView(
+        padding: const EdgeInsets.all(Gap.m),
+        children: [
+          Text(
+            'Guide ME is a tour guide app for Batam, built as a '
+            'project-based learning (PBL) team project.',
+            style: theme.textTheme.bodyLarge,
           ),
-        ),
+          const SizedBox(height: Gap.m),
+          for (final member in _team) ...[
+            Card(
+              child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: Gap.m,
+                  vertical: Gap.s,
+                ),
+                leading: CircleAvatar(
+                  radius: 28,
+                  backgroundImage: ResizeImage(
+                    AssetImage('assets/images/${member.photo}.jpg'),
+                    width: 192,
+                  ),
+                ),
+                title: Text(member.name, style: theme.textTheme.titleMedium),
+                subtitle: Text('Instagram ${member.instagram}'),
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+        ],
       ),
     );
   }

@@ -1,12 +1,12 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.example.pbl_if14">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET"/>
    <application
-        android:label="Guide ME:Aplikasi Tour Guide"
+        android:label="Guide ME"
         android:name="${applicationName}"
-        android:icon="@drawable/splash"> <!-- Menggunakan ikon dari direktori 'mipmap' -->
-        <!-- TODO: Add your Google Maps API key here -->
+        android:icon="@drawable/splash">
+        <!-- Value injected from android/local.properties, see README. -->
         <meta-data android:name="com.google.android.geo.API_KEY"
-               android:value="AIzaSyBqHs_tZiI-HiD_NfF_r148Dx0FXwvnkKs"/>
+               android:value="${MAPS_API_KEY}"/>
         <activity
             android:name=".MainActivity"
             android:exported="true"

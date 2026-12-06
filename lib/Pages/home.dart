@@ -1,264 +1,107 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
-import 'package:pbl_if14/Pages/detail.dart';
-import 'package:http/http.dart' as http;
-import 'package:pbl_if14/conn/conn.dart' as conn;
 
-class Home extends StatefulWidget {
-  const Home({Key? key}) : super(key: key);
+import '../data/models.dart';
+import '../data/repository.dart';
+import '../theme.dart';
+import '../widgets/common.dart';
 
-  @override
-  State<Home> createState() => _HomeState();
-}
+class Home extends StatelessWidget {
+  const Home({super.key, required this.repository});
 
-class _HomeState extends State<Home> {
-  List _listdata = [];
-  bool _isloading = true;
-  String koneksi = conn.ip_read_iconic;
-
-  Future<void> _getdata() async {
-    try {
-      final response = await http.get(Uri.parse(koneksi));
-      if (response.statusCode == 200) {
-        print(response.body);
-        final data = jsonDecode(response.body);
-        setState(() {
-          _listdata = data;
-          _isloading = false;
-        });
-      }
-    } catch (e) {
-      print(e);
-    }
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _getdata();
-  }
+  final Repository repository;
 
   @override
   Widget build(BuildContext context) {
-    SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: const Color.fromARGB(255, 100, 171, 69),
-        title: const Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              "GUIDE.ME",
-              style: TextStyle(
-                fontSize: 20,
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        body: LoadedSlivers<Destination>(
+          load: repository.iconicPlaces,
+          leading: [
+            const SliverToBoxAdapter(child: _Hero()),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(Gap.m, Gap.l, Gap.m, 0),
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    'Iconic places',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
               ),
             ),
           ],
+          itemBuilder: (_, destination) => DestinationCard(destination),
         ),
       ),
-      body: _isloading
-          ? const Center(
-              child: CircularProgressIndicator(),
-            )
-          : SafeArea(
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    cardBesar(),
-                    Container(
-                      color: const Color.fromARGB(255, 100, 171, 69),
-                      height: 50,
-                      margin: const EdgeInsets.fromLTRB(0, 0, 0, 0),
-                      child: _iconicplacetext(),
-                    ),
-                    _iconicplace(),
-                  ],
-                ),
-              ),
-            ),
     );
   }
+}
 
-  Container cardBesar() {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(23, 213, 0, 60),
-      width: double.maxFinite,
-      decoration: const BoxDecoration(
-        image: DecorationImage(
-          image: AssetImage('assets/images/bg1.png'),
-          fit: BoxFit.cover,
+class _Hero extends StatelessWidget {
+  const _Hero();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Stack(
+      children: [
+        const Positioned.fill(
+          child: ExcludeSemantics(
+            child: Picture(asset: 'assets/images/bg1.png'),
+          ),
         ),
-      ),
-      child: const Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            "WELCOME\nEXPLORER",
-            style: TextStyle(
-              fontFamily: "Inter",
-              fontSize: 30,
-              fontWeight: FontWeight.w800,
-              color: Color(0xffffffff),
+        // Scrim keeps white text readable over the photo.
+        const Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0x66000000),
+                  Color(0x22000000),
+                  Color(0xCC000000),
+                ],
+              ),
             ),
           ),
-          SizedBox(
-            height: 5,
-          ),
-          Text(
-            "Let's visit the destination at Batam Island",
-            style: TextStyle(
-              fontFamily: "Inter",
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: Color(0xffffffff),
+        ),
+        SafeArea(
+          bottom: false,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: 240,
+              minWidth: double.infinity,
             ),
-          )
-        ],
-      ),
-    );
-  }
-
-  Padding _iconicplacetext() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(
-              FeatherIcons.star,
-              color: Colors.white,
-            ),
-          ),
-          Text(
-            'ICONIC PLACES',
-            style: GoogleFonts.inter(
-              color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  ListView _iconicplace() {
-    return ListView.builder(
-      physics: const NeverScrollableScrollPhysics(),
-      shrinkWrap: true,
-      itemBuilder: (context, index) => iplace(index),
-      itemCount: _listdata.length,
-    );
-  }
-
-  Container iplace(int index) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF000000).withOpacity(.25),
-            blurRadius: 4,
-            offset: const Offset(0, 4),
-          )
-        ],
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Image.memory(
-                base64Decode(_listdata[index]['destination_image_1']),
-                height: 68,
-                width: 68,
-              ),
-              const SizedBox(
-                width: 1,
-              ),
-              Flexible(
-                fit: FlexFit.tight,
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 1),
-                      child: Text(
-                        _listdata[index]['destination_name'],
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.inter(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                          color: const Color(0xFF000000),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(
-                      height: 5,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(
-                width: 1,
-              ),
-              TextButton(
-                onPressed: () {
-                  // Tambahkan kode aksi button di sini
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => Detail(
-                        ListData: {
-                          "id_destination": _listdata[index]['id_destination'],
-                          "destination_name": _listdata[index]
-                              ['destination_name'],
-                          "destination_description": _listdata[index]
-                              ['destination_description'],
-                          "destination_operational_hour": _listdata[index]
-                              ['destination_operational_hour'],
-                          "destination_address": _listdata[index]
-                              ['destination_address'],
-                          "destination_image_1": _listdata[index]
-                              ['destination_image_1'],
-                          "destination_image_2": _listdata[index]
-                              ['destination_image_2'],
-                          "destination_image_3": _listdata[index]
-                              ['destination_image_3'],
-                          "latitude": _listdata[index]['latitude'],
-                          "longitude": _listdata[index]['longitude'],
-                        },
-                      ),
-                    ),
-                  );
-                },
-                style: TextButton.styleFrom(
-                  backgroundColor: const Color.fromARGB(255, 100, 171, 69),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+            child: Padding(
+              padding: const EdgeInsets.all(Gap.l),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Guide ME',
+                    style: text.titleMedium?.copyWith(color: Colors.white),
                   ),
-                  fixedSize: const Size(72, 23),
-                ),
-                child: Text(
-                  "View",
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.inter(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                  const SizedBox(height: 96),
+                  Text(
+                    'Welcome, explorer',
+                    style: text.headlineMedium?.copyWith(color: Colors.white),
                   ),
-                ),
-              )
-            ],
+                  const SizedBox(height: Gap.s),
+                  Text(
+                    "Let's visit destinations on Batam Island",
+                    style: text.bodyMedium?.copyWith(color: Colors.white),
+                  ),
+                ],
+              ),
+            ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
