@@ -1,82 +1,82 @@
 # Guide ME
 
-Aplikasi tour guide destinasi wisata di Pulau Batam, dibuat dengan Flutter sebagai proyek tim *Project-Based Learning* (PBL). Tampilan aplikasi berbahasa Inggris.
+A tour guide app for tourist destinations on Batam Island, built with Flutter as a team *Project-Based Learning* (PBL) project. The app's interface is in English.
 
-## Screenshot
+## Screenshots
 
 | Home | Explore | Detail | About |
 |---|---|---|---|
 | ![Home](docs/screenshots/home.png) | ![Explore](docs/screenshots/explore.png) | ![Detail](docs/screenshots/detail.png) | ![About](docs/screenshots/about.png) |
 
-Screenshot diambil di emulator (lebar 360 dp) dengan data contoh dan tanpa `MAPS_API_KEY`, sehingga peta tampil kosong.
+Screenshots were taken on an emulator (360 dp wide) with sample data and no `MAPS_API_KEY`, so the map appears blank.
 
-## Fitur
+## Features
 
-- Beranda berisi destinasi ikonik Batam.
-- Jelajah destinasi berdasarkan kategori.
-- Halaman detail: foto, alamat, jam buka (jika tersedia), deskripsi, dan lokasi di Google Maps, termasuk peta layar penuh.
-- Tarik untuk memuat ulang, serta data contoh bawaan saat server tidak bisa dihubungi.
-- Material 3, tema terang dan gelap, label aksesibilitas, mendukung ukuran teks sistem.
+- A home screen with Batam's iconic destinations.
+- Browse destinations by category.
+- Detail page: photos, address, opening hours (when available), description, and the location on Google Maps, including a full-screen map.
+- Pull to refresh, plus built-in sample data when the server cannot be reached.
+- Material 3, light and dark themes, accessibility labels, and support for the system text size.
 
 ## Tech stack
 
 - Flutter 3 / Dart 3, Material 3
-- [`google_maps_flutter`](https://pub.dev/packages/google_maps_flutter) dan [`http`](https://pub.dev/packages/http)
-- Font Montserrat (lisensi OFL, lihat `assets/fonts/OFL.txt`)
-- Backend proyek asli: endpoint PHP (kodenya tidak ada di repo ini)
+- [`google_maps_flutter`](https://pub.dev/packages/google_maps_flutter) and [`http`](https://pub.dev/packages/http)
+- Montserrat font (OFL license, see `assets/fonts/OFL.txt`)
+- Original project backend: PHP endpoints (the code is not in this repo)
 
-> **Catatan:** domain backend asli (`exploreperjalanan.com`) sudah tidak aktif. Aplikasi otomatis menampilkan data contoh di `lib/data/sample_data.dart`. Isi dan koordinatnya perkiraan, hanya untuk demo.
+> **Note:** the original backend domain (`exploreperjalanan.com`) is no longer active. The app automatically falls back to the sample data in `lib/data/sample_data.dart`. Its content and coordinates are approximate and for demo purposes only.
 
-## Menjalankan
+## Running the app
 
 ```bash
 flutter pub get
 flutter run
 ```
 
-### Memasang `MAPS_API_KEY`
+### Setting up `MAPS_API_KEY`
 
-Buat API key di Google Cloud Console, aktifkan *Maps SDK for Android* (dan *Maps JavaScript API* untuk web), lalu batasi key tersebut (package name + SHA-1 untuk Android, HTTP referrer untuk web). Tanpa key, aplikasi tetap berjalan tetapi peta kosong.
+Create an API key in the Google Cloud Console, enable the *Maps SDK for Android* (and the *Maps JavaScript API* for web), then restrict the key (package name + SHA-1 for Android, HTTP referrer for web). Without a key the app still runs, but the map is blank.
 
-**Android:** tambahkan satu baris ke `android/local.properties` (file ini tidak ikut git):
+**Android:** add one line to `android/local.properties` (this file is not tracked by git):
 
 ```properties
-MAPS_API_KEY=isi_key_kamu
+MAPS_API_KEY=your_key_here
 ```
 
-Environment variable `MAPS_API_KEY` juga dibaca sebagai cadangan (mis. untuk CI).
+The `MAPS_API_KEY` environment variable is also read as a fallback (for example in CI).
 
-**Web:** `web/index.html` hanya berisi placeholder `__MAPS_API_KEY__`. Build dengan skrip berikut, yang menyisipkan key ke hasil build saja:
+**Web:** `web/index.html` only contains the `__MAPS_API_KEY__` placeholder. Build with the following script, which injects the key into the build output only:
 
 ```bash
-MAPS_API_KEY=isi_key_kamu tool/build_web.sh
+MAPS_API_KEY=your_key_here tool/build_web.sh
 ```
 
-`flutter run -d chrome` tidak menyisipkan key, jadi peta tidak tampil di mode itu.
+`flutter run -d chrome` does not inject the key, so the map does not appear in that mode.
 
-## Pengujian
+## Testing
 
 ```bash
 flutter analyze
 flutter test
 ```
 
-## Struktur
+## Structure
 
 ```
 lib/
-  main.dart          app dan navigasi bawah
-  theme.dart         ColorScheme, tipografi, spacing
-  Pages/             halaman
-  widgets/           komponen bersama
-  data/              model, repository, data contoh
-  conn/              alamat endpoint
+  main.dart          app and bottom navigation
+  theme.dart         ColorScheme, typography, spacing
+  Pages/             pages
+  widgets/           shared components
+  data/              models, repository, sample data
+  conn/              endpoint addresses
 ```
 
-## Tim
+## Team
 
-Proyek tim PBL. Kontributor repo: [Rvouzz](https://github.com/Rvouzz), [RajaFarhann](https://github.com/RajaFarhann), dan [Jiiooo](https://github.com/Jiiooo).
+A PBL team project. Repository contributors: [Rvouzz](https://github.com/Rvouzz), [RajaFarhann](https://github.com/RajaFarhann), and [Jiiooo](https://github.com/Jiiooo).
 
-## Lisensi
+## License
 
-Lihat [LICENSE](LICENSE).
+[MIT](LICENSE)
