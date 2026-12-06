@@ -1,50 +1,47 @@
 name: pbl_if14
-description: A new Flutter project.
+description: "Guide ME: aplikasi tour guide destinasi wisata Batam (proyek tim PBL, Flutter)."
 
 publish_to: "none"
 
 version: 1.0.0+1
 
 environment:
-  sdk: ">=2.19.2 <3.0.0"
+  sdk: ^3.8.0
 
 dependencies:
   flutter:
     sdk: flutter
-  flutter_native_splash: ^2.3.2
-  cupertino_icons: ^1.0.2
-  flutter_screenutil: ^5.9.0
-  google_fonts: ^6.1.0
-  flutter_feather_icons: ^2.0.0+1
-  flutter_rating_bar: ^4.0.1
-  http: ^1.1.0
-  network_info_plus: ^4.1.0
-  google_maps_flutter: ^2.5.0
-  google_maps_flutter_web: ^0.5.4+2
+  google_maps_flutter: ^2.12.0
+  http: ^1.4.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-
-  flutter_lints: ^2.0.0
+  flutter_lints: ^6.0.0
+  flutter_native_splash: ^2.4.6
 
 flutter:
   uses-material-design: true
   assets:
-    - assets\images\bg1.png
-    - assets\images\rio2.jpg
-    - assets\images\febri.jpg
-    - assets\images\raja1.jpg
-    - assets\images\azriqin.jpg
+    - assets/images/bg1.png
+    - assets/images/rio2.jpg
+    - assets/images/febri.jpg
+    - assets/images/raja1.jpg
+    - assets/images/azriqin.jpg
 
   fonts:
     - family: Montserrat
       fonts:
         - asset: assets/fonts/static/Montserrat-Regular.ttf
+        - asset: assets/fonts/static/Montserrat-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/static/Montserrat-SemiBold.ttf
+          weight: 600
         - asset: assets/fonts/static/Montserrat-Bold.ttf
+          weight: 700
 
 flutter_native_splash:
   image: assets/splash.png
   color: "#42a5f5"
   android: true
-  ios: true
+  ios: false

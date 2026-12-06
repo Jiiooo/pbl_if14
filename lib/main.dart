@@ -1,64 +1,92 @@
 import 'package:flutter/material.dart';
-import 'package:pbl_if14/Pages/explore.dart';
-import 'package:pbl_if14/Pages/home.dart';
-import 'package:pbl_if14/Pages/about.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
+
+import 'Pages/about.dart';
+import 'Pages/explore.dart';
+import 'Pages/home.dart';
+import 'data/repository.dart';
+import 'theme.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(MyApp(repository: Repository()));
 }
 
-var pages = [const Home(), const ExplorePage(), const AboutUs()];
+class MyApp extends StatelessWidget {
+  const MyApp({super.key, required this.repository});
 
-class MyApp extends StatefulWidget {
-  const MyApp({super.key});
+  final Repository repository;
 
-  @override
-  // ignore: library_private_types_in_public_api
-  _MyAppState createState() => _MyAppState();
-}
-
-class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      themeMode: ThemeMode.light,
-      title: 'Guide Me : Aplikasi Tour Guide',
-      theme: ThemeData(
-        primarySwatch: Colors.green,
-      ),
+      title: 'Guide ME',
       debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        body: pages[selectedMenu], // Menampilkan halaman yang sesuai
-        bottomNavigationBar: _bottomNavigationBar(),
+      theme: buildTheme(Brightness.light),
+      darkTheme: buildTheme(Brightness.dark),
+      home: Shell(repository: repository),
+    );
+  }
+}
+
+class Shell extends StatefulWidget {
+  const Shell({super.key, required this.repository});
+
+  final Repository repository;
+
+  @override
+  State<Shell> createState() => _ShellState();
+}
+
+class _ShellState extends State<Shell> {
+  int _selected = 0;
+
+  /// Tabs are built on first visit, then kept alive.
+  final Set<int> _visited = {0};
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = [
+      Home(repository: widget.repository),
+      ExplorePage(repository: widget.repository),
+      const AboutUs(),
+    ];
+    return PopScope(
+      canPop: _selected == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => _selected = 0);
+      },
+      child: Scaffold(
+        body: IndexedStack(
+          index: _selected,
+          children: [
+            for (var i = 0; i < pages.length; i++)
+              _visited.contains(i) ? pages[i] : const SizedBox.shrink(),
+          ],
+        ),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _selected,
+          onDestinationSelected: (index) => setState(() {
+            _selected = index;
+            _visited.add(index);
+          }),
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home),
+              label: 'Home',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.explore_outlined),
+              selectedIcon: Icon(Icons.explore),
+              label: 'Explore',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.group_outlined),
+              selectedIcon: Icon(Icons.group),
+              label: 'About',
+            ),
+          ],
+        ),
       ),
     );
   }
-
-  var menus = [
-    FeatherIcons.home,
-    FeatherIcons.compass,
-    FeatherIcons.edit,
-  ];
-
-  var selectedMenu = 0;
-
-  BottomNavigationBar _bottomNavigationBar() => BottomNavigationBar(
-        backgroundColor: const Color.fromARGB(255, 255, 255, 255),
-        selectedItemColor: const Color.fromARGB(255, 100, 171, 69),
-        type: BottomNavigationBarType.fixed,
-        items: menus
-            .map((e) =>
-                BottomNavigationBarItem(icon: Icon(e), label: e.toString()))
-            .toList(),
-        currentIndex: selectedMenu, // Menentukan indeks yang dipilih
-        onTap: (index) {
-          setState(() {
-            selectedMenu = index; // Mengubah indeks yang dipilih
-          });
-        },
-        showSelectedLabels: false,
-        showUnselectedLabels: false,
-        unselectedItemColor: const Color.fromARGB(255, 108, 108, 108),
-      );
 }

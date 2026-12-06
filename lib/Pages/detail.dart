@@ -1,337 +1,166 @@
-import 'dart:convert';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:http/http.dart' as http;
-import 'package:pbl_if14/conn/conn.dart' as conn;
-import 'package:pbl_if14/Pages/maps.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 
-class Detail extends StatefulWidget {
-  final Map ListData;
-  const Detail({Key? key, required this.ListData}) : super(key: key);
+import '../data/models.dart';
+import '../theme.dart';
+import '../widgets/common.dart';
+import 'maps.dart';
 
-  @override
-  State<Detail> createState() => _DetailState();
-}
+class Detail extends StatelessWidget {
+  const Detail({super.key, required this.destination});
 
-class _DetailState extends State<Detail> {
-  String koneksi = conn.ip_read_place;
-  final formKey = GlobalKey<FormState>();
-  TextEditingController id_destination = TextEditingController();
-  TextEditingController destination_name = TextEditingController();
-  TextEditingController destination_description = TextEditingController();
-  TextEditingController destination_operational_hour = TextEditingController();
-  TextEditingController destination_address = TextEditingController();
-  TextEditingController destination_image_1 = TextEditingController();
-  TextEditingController destination_image_2 = TextEditingController();
-  TextEditingController destination_image_3 = TextEditingController();
-  TextEditingController latitude = TextEditingController();
-  TextEditingController longitude = TextEditingController();
-  TextEditingController category_name = TextEditingController();
-
-  late GoogleMapController mapController;
-  LatLng _center = const LatLng(41.89034591813256, 12.49225236311074);
-  Marker _marker = const Marker(
-    markerId: MarkerId('1'),
-    position: LatLng(41.89034591813256, 12.49225236311074),
-    infoWindow: InfoWindow(
-      title: 'Marker Title',
-    ),
-  );
-
-  double rating = 4.5;
-
-  @override
-  void initState() {
-    super.initState();
-    // Menginisialisasi data dari widget.ListData
-    id_destination.text = widget.ListData['id_destination'];
-    destination_name.text = widget.ListData['destination_name'];
-    destination_description.text = widget.ListData['destination_description'];
-    destination_operational_hour.text =
-        widget.ListData['destination_operational_hour'];
-    destination_address.text = widget.ListData['destination_address'];
-    destination_image_1.text = widget.ListData['destination_image_1'];
-    destination_image_2.text = widget.ListData['destination_image_2'];
-    destination_image_3.text = widget.ListData['destination_image_3'];
-    latitude.text = widget.ListData['latitude'];
-    longitude.text = widget.ListData['longitude'];
-  }
-
-  void _onMapCreated(GoogleMapController controller) {
-    mapController = controller;
-
-    // Perbarui peta saat GoogleMapController diinisialisasi
-    _update();
-  }
-
-  Future _update() async {
-    double latitudeDB = double.parse(latitude.text);
-    double longitudeDB = double.parse(longitude.text);
-
-    final newMarker = Marker(
-      markerId: const MarkerId('1'),
-      position: LatLng(latitudeDB, longitudeDB),
-      infoWindow: InfoWindow(
-        title: ' ${destination_name.text}',
-      ),
-    );
-
-    setState(() {
-      _marker = newMarker;
-      _center = LatLng(latitudeDB, longitudeDB);
-    });
-
-    // Perbarui peta ke posisi baru
-    mapController.moveCamera(CameraUpdate.newLatLng(_center));
-
-    // Kirim data ke server atau database
-    final response = await http.post(Uri.parse(koneksi), body: {
-      "id_destination": id_destination.text,
-      "destination_name": destination_name.text,
-      "destination_description": destination_description.text,
-      "destination_operational_hour": destination_operational_hour.text,
-      "destination_address": destination_address.text,
-      "destination_image_1": destination_image_1.text,
-      "destination_image_2": destination_image_2.text,
-      "destination_image_3": destination_image_3.text,
-      "latitude": latitudeDB.toString(),
-      "longitude": longitudeDB.toString(),
-    });
-
-    if (response.statusCode == 200) {
-      // Proses berhasil
-      print("Data berhasil diperbarui");
-    } else {
-      // Proses gagal
-      print("Gagal memperbarui data");
-    }
-  }
+  final Destination destination;
 
   @override
   Widget build(BuildContext context) {
-    SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: const Color.fromARGB(255, 100, 171, 69),
-        title: const Row(
-          children: [
-            Text("Detail",
-                style: TextStyle(
-                  fontSize: 22,
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                ))
-          ],
-        ),
-      ),
+      appBar: AppBar(title: const Text('Destination')),
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              _gambarDetail(),
-              _judul(),
-              _deskripsi(),
-              _maps(),
-              _descriptionMaps(),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Container _gambarDetail() {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(0, 250, 0, 0),
-      width: double.maxFinite,
-      decoration: BoxDecoration(
-        image: DecorationImage(
-          image:
-              MemoryImage(base64Decode(widget.ListData['destination_image_3'])),
-          fit: BoxFit.cover,
-        ),
-      ),
-    );
-  }
-
-  Container _judul() {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 10, 30, 10),
-      color: const Color.fromARGB(255, 100, 171, 69),
-      height: 160,
-      child: Row(
-        children: [
-          Flexible(
-            fit: FlexFit.tight,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(0, 12, 30, 0),
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: Gap.l),
+          children: [
+            AspectRatio(
+              aspectRatio: 16 / 10,
+              child: Picture(
+                bytes: destination.banner ?? destination.cover,
+                asset: destination.asset,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(Gap.m),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    destination_name.text,
-                    textAlign: TextAlign.start,
-                    style: GoogleFonts.inter(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      color: const Color(0xffffffff),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      destination.name,
+                      style: theme.textTheme.headlineSmall,
                     ),
                   ),
-                  Text(
-                    destination_address.text,
-                    textAlign: TextAlign.start,
-                    style: GoogleFonts.inter(
-                      fontSize: 7,
-                      fontWeight: FontWeight.w500,
-                      color: const Color(0xffffffff),
-                    ),
+                  const SizedBox(height: 12),
+                  _InfoRow(
+                    icon: Icons.place_outlined,
+                    text: destination.address,
+                    color: muted,
                   ),
+                  if (destination.openingHours.isNotEmpty)
+                    _InfoRow(
+                      icon: Icons.schedule,
+                      text: 'Open ${destination.openingHours}',
+                      color: muted,
+                    ),
+                  const SizedBox(height: Gap.l),
+                  Text('About this place', style: theme.textTheme.titleMedium),
+                  const SizedBox(height: Gap.s),
+                  Text(
+                    destination.description,
+                    style: theme.textTheme.bodyLarge,
+                  ),
+                  if (destination.hasLocation) ...[
+                    const SizedBox(height: Gap.l),
+                    Text('Location', style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 12),
+                    _MapPreview(destination: destination),
+                  ],
                 ],
               ),
             ),
-          ),
-          const SizedBox(
-            width: 1,
-          ),
-          Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(0, 12, 0, 0),
-                child: Row(
-                  children: [
-                    const Icon(FeatherIcons.clock,
-                        size: 18, color: Colors.white),
-                    const SizedBox(width: 4),
-                    Text(
-                      "Open ${destination_operational_hour.text}",
-                      style: GoogleFonts.inter(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(
-                height: 10,
-              ),
-            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({required this.icon, required this.text, required this.color});
+
+  final IconData icon;
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Gap.s),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 20, color: color),
+          const SizedBox(width: Gap.s),
+          Expanded(
+            child: Text(
+              text,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: color),
+            ),
           ),
         ],
       ),
     );
   }
+}
 
-  Container _deskripsi() {
-    return Container(
-      color: const Color.fromARGB(218, 100, 171, 69),
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-      child: Center(
-        child: Column(
-          children: [
-            Text(
-              "History",
-              style: GoogleFonts.inter(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: const Color.fromARGB(255, 255, 255, 255),
-              ),
-            ),
-            const SizedBox(
-              height: 10,
-            ),
-            Text(
-              textAlign: TextAlign.justify,
-              destination_description.text,
-              style: GoogleFonts.inter(
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                color: const Color.fromARGB(255, 255, 255, 255),
-              ),
-            ),
-            const SizedBox(
-              height: 30,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+class _MapPreview extends StatelessWidget {
+  const _MapPreview({required this.destination});
 
-  SizedBox _maps() {
-    return SizedBox(
-      height: 250,
-      child: GestureDetector(
-        onDoubleTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => Maps(
-                latitude: double.parse(latitude.text),
-                longitude: double.parse(longitude.text),
-                destinationName: destination_name.text,
+  final Destination destination;
+
+  @override
+  Widget build(BuildContext context) {
+    final position = LatLng(destination.latitude!, destination.longitude!);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: SizedBox(
+            height: 200,
+            // The preview is static so it never steals the page scroll.
+            child: AbsorbPointer(
+              child: GoogleMap(
+                initialCameraPosition: CameraPosition(
+                  target: position,
+                  zoom: 13,
+                ),
+                markers: {
+                  Marker(
+                    markerId: MarkerId(destination.id),
+                    position: position,
+                  ),
+                },
+                liteModeEnabled:
+                    !kIsWeb && defaultTargetPlatform == TargetPlatform.android,
+                zoomControlsEnabled: false,
+                mapToolbarEnabled: false,
+                myLocationButtonEnabled: false,
               ),
             ),
-          );
-        },
-        child: GoogleMap(
-          onMapCreated: _onMapCreated,
-          mapType: MapType.normal,
-          zoomControlsEnabled: false,
-          zoomGesturesEnabled: false,
-          compassEnabled: false,
-          mapToolbarEnabled: false,
-          tiltGesturesEnabled: false,
-          rotateGesturesEnabled: false,
-          scrollGesturesEnabled: false,
-          myLocationButtonEnabled: false,
-          myLocationEnabled: false,
-          indoorViewEnabled: false,
-          liteModeEnabled: false,
-          trafficEnabled: false,
-          initialCameraPosition: CameraPosition(
-            target: _center,
-            zoom: 13.0,
           ),
-          markers: {_marker},
         ),
-      ),
-    );
-  }
-
-  Container _descriptionMaps() {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(10, 15, 10, 0),
-      color: const Color.fromARGB(255, 100, 171, 69),
-      child: Center(
-        child: Column(
-          children: [
-            Text(
-              "Map Showing location of ${destination_name.text}",
-              textAlign: TextAlign.center,
-              style: GoogleFonts.inter(
-                  fontSize: 12,
-                  color: Colors.white,
-                  fontWeight: FontWeight.w400),
-            ),
-            Text(
-              "('Double tap to view fullscreen map')",
-              style: GoogleFonts.inter(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
+        const SizedBox(height: 12),
+        FilledButton.icon(
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+              builder: (_) => Maps(
+                latitude: destination.latitude!,
+                longitude: destination.longitude!,
+                destinationName: destination.name,
               ),
             ),
-            const SizedBox(
-              height: 30,
-            ),
-          ],
+          ),
+          icon: const Icon(Icons.map_outlined),
+          label: const Text('Open full map'),
         ),
-      ),
+      ],
     );
   }
 }
